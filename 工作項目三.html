@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>配電線路裝修丙級 - 工作項目03</title>
+    <style>
+        :root {
+            --primary-color: #2196F3;
+            --success-color: #4CAF50;
+            --error-color: #f44336;
+            --bg-color: #f5f5f5;
+            --card-bg: #ffffff;
+        }
+
+        body {
+            font-family: "Microsoft JhengHei", "Heiti TC", Arial, sans-serif;
+            background-color: var(--bg-color);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            min-height: 100vh;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 600px;
+            background: var(--card-bg);
+            border-radius: 15px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #eee;
+        }
+
+        .stats {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.9em;
+            color: #666;
+            margin-bottom: 15px;
+        }
+
+        .question-box {
+            font-size: 1.15em;
+            font-weight: bold;
+            margin-bottom: 15px;
+            line-height: 1.6;
+            color: #333;
+        }
+
+        .image-container {
+            text-align: center;
+            margin-bottom: 20px;
+            display: none;
+        }
+        
+        .question-image {
+            max-width: 100%;
+            max-height: 300px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            padding: 5px;
+        }
+
+        .options-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .option-btn {
+            background: #fff;
+            border: 2px solid #ddd;
+            padding: 15px;
+            border-radius: 10px;
+            text-align: left;
+            font-size: 1em;
+            cursor: pointer;
+            transition: all 0.2s;
+            position: relative;
+            line-height: 1.4;
+        }
+
+        .option-btn:hover {
+            background-color: #e3f2fd;
+            border-color: var(--primary-color);
+        }
+
+        .option-btn.correct {
+            background-color: #e8f5e9;
+            border-color: var(--success-color);
+            color: #2e7d32;
+        }
+
+        .option-btn.wrong {
+            background-color: #ffebee;
+            border-color: var(--error-color);
+            color: #c62828;
+        }
+
+        .option-btn.correct::after { content: "⭕"; position: absolute; right: 15px; top: 50%; transform: translateY(-50%); }
+        .option-btn.wrong::after { content: "❌"; position: absolute; right: 15px; top: 50%; transform: translateY(-50%); }
+
+        .feedback-area {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 8px;
+            display: none;
+            text-align: center;
+            font-weight: bold;
+        }
+
+        .feedback-correct { background-color: #e8f5e9; color: #2e7d32; }
+        .feedback-wrong { background-color: #ffebee; color: #c62828; }
+
+        .control-panel {
+            margin-top: 20px;
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn {
+            padding: 15px;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.1em;
+            cursor: pointer;
+            flex: 1;
+            color: white;
+            transition: opacity 0.2s;
+        }
+
+        .next-btn { background-color: var(--primary-color); display: none; }
+        .restart-btn { background-color: #607d8b; }
+        
+        .enter-hint {
+            font-size: 0.8em;
+            color: #999;
+            text-align: center;
+            margin-top: 10px;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header">
+        <h3>配電線路裝修丙級</h3>
+        <p>工作項目03：裝桿 (共64題)</p>
+    </div>
+
+    <div class="stats">
+        <span id="progress-text">題目: 1 / 64</span>
+        <span id="score-text">得分: 0</span>
+    </div>
+
+    <div class="question-box" id="question-text">題目載入中...</div>
+
+    <div class="image-container" id="img-area">
+        <img src="" alt="題目附圖" id="q-img" class="question-image">
+    </div>
+
+    <div class="options-grid" id="options-container"></div>
+    <div class="feedback-area" id="feedback-msg"></div>
+
+    <div class="control-panel">
+        <button class="btn next-btn" id="next-btn" onclick="nextQuestion()">下一題 (Enter)</button>
+    </div>
+    
+    <div class="enter-hint" id="enter-hint">電腦版可按 Enter 鍵換頁</div>
+</div>
+
+<script>
+    // 工作項目03 題庫 (64題) - 修正後完整版
+    const questionBank = [
+        { q: "1. 台灣電力公司高壓配電線路雙終端裝置，其支持跳線用之裝腳礙子三只應？", o: ["全裝在電源側橫擔", "全裝在負荷側橫擔", "二只在電源側一只在負荷側橫擔", "一只在電源側二只在負荷側橫擔"], a: 1 },
+        { q: "2. 台灣電力公司高壓配電線路橫擔裝置面向電源時其最左方一線為？", o: ["A相", "B相", "C相", "N相"], a: 3 },
+        { q: "3. 台灣電力公司高壓配電線路雙抱橫擔上固定橫擔押用之鍍鋅螺栓 16mm×140mm 其螺帽應均向？", o: ["電源側", "負荷側", "兩橫擔之外側", "兩橫擔之內側"], a: 4 },
+        { q: "4. 依據「輸配電設備裝置規則」，電桿及其裝置物與最近鐵路軌道之水平間隔應保持多少公尺以上？", o: ["2.6", "3.6", "4.6", "5.6"], a: 2 },
+        { q: "5. 電桿上低壓側之低壓分歧線係固定在？", o: ["低壓線同一軸型礙子之線上方", "低壓線同一軸型礙子之線下方", "加裝二孔鐵片之軸型礙子上", "交叉紮線在同一軸型礙子"], a: 3 },
+        { q: "6. 依據台灣電力公司「架空線路裝置及組件代號」單相終端裝置，高壓線與中性線之間隔應為多少公尺以上？", o: ["0.3", "0.45", "0.6", "0.9"], a: 4 },
+        { q: "7. 台灣電力公司高壓配電線路桿頂式小角度轉彎裝置，其支持架空地線之橫擔應裝在電桿之？", o: ["張力側", "反張力側", "電源側", "負荷側"], a: 2 },
+        { q: "8. 台灣電力公司高壓配電線路三相高壓分歧線熔絲鏈開關應裝在？", o: ["電源側之專用橫擔上", "負荷側之專用橫擔上", "雙終端之電源側橫擔上", "雙終端之負荷側橫擔上"], a: 1 },
+        { q: "9. 台灣電力公司高壓配電線路雙終端裝置，其單眼螺栓之單眼端應在？", o: ["電源側", "負荷側", "道路側", "反道路側"], a: 1 },
+        { q: "10. 台灣電力公司配電線低壓線路伸出型裝置，其伸出鐵架之槽應？", o: ["全向上", "全向下", "二支向上一支向下", "二支向下一支向上"], a: 2 },
+        { q: "11. 台灣電力公司高壓配電線路直線伸出式裝置，橫擔裝置應使用？", o: ["單橫擔押", "雙橫擔押", "單角鐵橫擔押", "雙角鐵橫擔押固定"], a: 3 },
+        { q: "12. 依據台灣電力公司「架空配電線路施工」，木桿裝置避雷器時，其接地線自地面起應使用2.45公尺以上之？", o: ["P.V.C管", "鋁管", "銅管", "鐵管"], a: 1 },
+        { q: "13. 無法裝設支線而用支桿裝置時，其支桿與電桿之間隔為支持點高度的？", o: ["1/2", "1/3", "1/4", "1/5"], a: 1 },
+        { q: "14. 雙抱電桿裝置用四路擋拉帶固定電桿時，其距離為由桿頂起約每多少公尺固定一處？", o: ["1.0", "1.5", "2.0", "2.5"], a: 4 },
+        { q: "15. 接地電阻不足須裝設二支以上接地銅棒時，其棒間之距離應在多少公尺以上？", o: ["0.6", "1.2", "1.8", "2.4"], a: 3 },
+        { q: "16. 縱式燈力併供低壓線之標準排列順序，由上而下為？", o: ["接地、力、燈力、燈力", "接地、燈力、燈力、力", "力、燈力、燈力、接地", "燈力、燈力、力、接地"], a: 2 },
+        { q: "17. 標準裝桿時，橫擔應裝？", o: ["單橫擔押", "雙橫擔押", "單角鐵橫擔押", "雙角鐵橫擔押"], a: 2 },
+        { q: "18. 高壓配電線路標準裝置，橫擔規範為多少mm？", o: ["1200", "1500", "1800", "2400"], a: 3 },
+        { q: "19. 依據台灣電力公司「架空配電線路施工」，22mm²高壓線路直線係指線路角度在多少度以下？", o: ["10", "15", "20", "30"], a: 2 },
+        { q: "20. 架空配電線路60°≤θ≤90°之線路角度，其裝置屬於？", o: ["單終端桿", "小角度轉彎", "中角度轉彎", "大角度轉彎裝桿"], a: 4 },
+        { q: "21. 標準單終端橫擔裝置之電桿上吊裝變壓器時，變壓器以裝在何處為宜？", o: ["電源側", "負載側", "電源左側", "電源右側"], a: 1 },
+        { q: "22. 全鋁線477MCM，若線路角度為0°≤θ≤10°，其裝置方式應屬於？", o: ["直線", "小角度轉彎", "中角度轉彎", "大角度轉彎"], a: 1 },
+        { q: "23. 角桿之兩邊導線合力應為？", o: ["二力相加", "二力相減", "較大者為合力", "二力向量和"], a: 4 },
+        { q: "24. 依據「輸配電設備裝置規則」，一般情況下架空線路之支持物與消防栓之間隔不得小於多少公尺？", o: ["0.5", "1.2", "2", "3"], a: 2 },
+        { q: "25. 電桿根部漆斑馬線其目的係？", o: ["提高人車警覺以防碰撞", "美化線路", "防止人畜感電", "防止水泥風化或木桿腐蝕"], a: 1 },
+        { q: "26. 低壓線縱列裝置之路燈線，應排列在？", o: ["最上方", "中性線下方", "兩條火線之中間", "最下方"], a: 4 },
+        { q: "27. 接戶橫木裝置時，須考慮其木紋向？", o: ["上", "下", "左側", "右側"], a: 2 },
+        { q: "28. 輕鋼橫擔及橫擔押？", o: ["不接地", "單獨接地", "第二種接地", "第三種接地"], a: 1 },
+        { q: "29. 90×90×1800mm木橫擔最外一只裝腳礙子之裝置孔位中心係距橫擔末端多少mm處？", o: ["75", "90", "135", "150"], a: 2 },
+        { q: "30. 依據「輸配電設備裝置規則」，架空線路釘入式接地銅棒釘入深度，一般情況下不得小於多少mm？", o: ["1,500", "1,800", "2,100", "2,400"], a: 4 },
+        { q: "31. 兩支接地銅棒埋設間距需達多少mm以上？", o: ["500", "1000", "1500", "1800"], a: 4 },
+        { q: "32. 依據台灣電力公司「架空配電線路施工」，釘入接地銅棒如遇石頭地，採橫向埋設，埋設深度需達多少mm以上？", o: ["500", "1000", "1500", "2000"], a: 3 },
+        { q: "33. 高壓單相大角度轉彎裝桿，電源側與負載側裝桿孔位相差？", o: ["150mm", "300mm", "450mm", "600mm"], a: 1 },
+        { q: "34. 依據台灣電力公司「架空配電線路施工」，既設預力電桿穿設接地線，應在離電桿多少mm處挖直坑埋設接地銅棒？", o: ["100", "200", "300", "600"], a: 4 },
+        { q: "35. 依據台灣電力公司「架空配電線路施工」，接地線採用下列哪一個選項最適當？", o: ["鋁線", "銅線", "鋁合金線", "鐵線"], a: 2 },
+        { q: "36. 依據台灣電力公司「架空配電線路施工」，11.4kV 3Φ4W配電線路之中性線裝置接地線，其工程種別屬？", o: ["特種接地", "第一種接地", "第二種接地", "第三種接地"], a: 1 },
+        { q: "37. 依據台灣電力公司「架空配電線路施工」，雙抱電桿裝置用鍍鋅螺栓併固二根電桿時，其併固位置之距離為由桿頂起約每多少公尺固定一處？", o: ["1", "1.5", "2", "2.5"], a: 4 },
+        { q: "38. 架空配電線路裝置橫擔，下列敘述何者不正確？", o: ["橫擔押應先裝置於橫擔上", "直線線路時，橫擔應與線路成直角", "轉彎桿裝置時，橫擔應沿線路轉彎角之平分線裝設", "二個裝脚碍子孔位側應裝於道路側"], a: 1 },
+        { q: "39. 依據台灣電力公司「架空配電線路施工」，477MCM高壓線路中角度轉彎係指線路角度？", o: ["20° < θ ≤ 60°", "20° < θ ≤ 50°", "30° < θ ≤ 60°", "30° < θ ≤ 50°"], a: 1 },
+        { q: "40. 依據台灣電力公司「架空配電線路施工」，22mm²高壓線路小角度轉彎係指線路角度？", o: ["10° < θ ≤ 20°", "10° < θ ≤ 30°", "15° < θ ≤ 20°", "15° < θ ≤ 30°"], a: 4 },
+        { q: "41. 高壓開Y橫擔式直線與低壓單相三線式直線裝桿，下列敘述何者錯誤？", o: ["最上層低壓線架與橫擔押裝桿孔位相距150mm", "裝腳礙子與橫擔裝桿孔位相距810mm", "橫擔押裝設於橫擔位置與橫擔裝桿孔位相距467mm", "最上層低壓線架與橫擔裝桿孔位相距600mm"], a: 4 },
+        { q: "42. 依據台灣電力公司「架空配電線路施工」，477MCM 高壓線路小角度轉彎係指線路角度？", o: ["10° < θ ≤ 20°", "10° < θ ≤ 30°", "15° < θ ≤ 20°", "15° < θ ≤ 30°"], a: 1 },
+        { q: "43. 依據台灣電力公司「架空配電線路施工」，477MCM 高壓線路直線係指線路角度在多少度以下？", o: ["10°", "15°", "20°", "30°"], a: 1 },
+        { q: "44. 依據台灣電力公司「架空配電線路施工」，豎建木桿時，下列敘述何者不正確？", o: ["轉彎桿時，桿背朝向兩側線路張力合力側", "桿背朝向分岐線路側", "終端裝置時，桿背朝向線路側", "直路線路時，桿背與線路呈90度"], a: 4 },
+        { q: "45. 依據台灣電力公司「架空配電線路施工」配電器材裝置，下列敘述何者不正確？", o: ["單頂梢裝於電源側", "單橫擔裝於電源側", "單終端桿裝置之拉線夾板跳線側朝上", "雙終端桿裝置之拉線夾板跳線側朝上"], a: 2 },
+        { q: "46. 依據台灣電力公司「架空配電線路施工」，支線桿與地面之夾角何者不宜？", o: ["70°", "75°", "80°", "85°"], a: 4 },
+        { q: "47. 依據台灣電力公司「架空配電線路施工」，裝設拉線碍子應以假定支線斷線後，碍子距離地面上之高度在多少為原則？", o: ["2.35~3m", "2.45~3m", "2.5~3m", "2.5~3.5m"], a: 2 },
+        { q: "48. 依據台灣電力公司「架空配電線路施工」，裝設 55mm² 鍍鋅鋼絞線應使用？", o: ["5/8吋 × 1800mm 單眼鐵門", "5/8吋 × 2400mm 單眼鐵門", "3/4吋 × 1800mm 雙眼鐵門", "3/4吋 × 2400mm 雙眼鐵門"], a: 1 },
+        { q: "49. 依據台灣電力公司「架空配電線路施工」，裝設 90mm² 鍍鋅鐵絞線應使用？", o: ["5/8吋 × 1800mm 單眼鐵門", "5/8吋 × 2400mm 單眼鐵門", "3/4吋 × 1800mm 雙眼鐵門", "3/4吋 × 2400mm 雙眼鐵門"], a: 4 },
+        { q: "50. 依據台灣電力公司「架空配電線路施工」，支線坑孔之填土，應將石塊、瓦片及劣土依次填充下層，約每多少厚為一層，每一層搗實一次？", o: ["200mm", "250mm", "300mm", "350mm"], a: 3 },
+        { q: "51. 依據台灣電力公司「架空配電線路施工」，支線桿之對地支線與地面之夾角以多少最適宜？", o: ["40°~45°", "45°~50°", "50°~55°", "55°~60°"], a: 3 },
+        { q: "52. 下圖為高壓三相橫擔式直線裝桿及低壓單相二線式直線裝桿，共需使用鍍鋅墊圈？", o: ["10只", "7只", "8只", "9只"], a: 1, img: "52.png" },
+        { q: "53. 依據台灣電力公司「架空配電線路施工」成型支線夾條施工，下列敘述何者不正確？", o: ["適用於鋼絞線支線", "適用於鍍鋅鐵絞線支線", "使用於拉線碍子時，自記號A點起繞", "使用於鐵門時，自記號A點起繞"], a: 3 },
+        { q: "54. 台灣電力公司高壓配電線路低壓線路五線架伸出型裝置，應使用多少支伸出鐵架支撐線架？", o: ["1支", "2支", "3支", "4支"], a: 3 },
+        { q: "55. 台灣電力公司3Φ4W直線裝桿，2只裝腳礙子端應裝設於？", o: ["電源側", "負載側", "房屋側", "道路側"], a: 4 },
+        { q: "56. 台灣電力公司3Φ4W直線裝桿，低壓線架應裝設於？", o: ["道路側", "房屋側", "電源側", "負載側"], a: 1 },
+        { q: "57. 台灣電力公司3Φ4W直線裝桿，橫擔與橫擔押之裝桿孔位相距？", o: ["450mm", "600mm", "750mm", "900mm"], a: 2 },
+        { q: "58. 高壓單相中角度轉彎裝桿？", o: ["電源側拉線夾板跳線側朝下", "負載側拉線夾板跳線側朝上", "負載側拉線夾板跳線側朝下", "拉線夾板跳線側朝上或朝下依現場環境裝設而定"], a: 2 },
+        { q: "59. 低壓單相三線伸出型與接戶電纜一路裝桿方式，應使用部分材料為？", o: ["單線附鐵門低壓線架3只、軸型礙子3只、二孔鐵片2片", "單線附鐵門低壓線架3只、軸型礙子4只、二孔鐵片2片", "3線附鐵門低壓線架1只、軸型礙子3只、二孔鐵片2片", "3線附鐵門低壓線架1只、軸型礙子4只、二孔鐵片2片"], a: 4 },
+        { q: "60. 高壓單相直線雙終端與低壓單相三線伸出型直線裝桿，高壓線與中性線之裝桿孔位相距？", o: ["450mm", "600mm", "750mm", "900mm"], a: 3 },
+        { q: "61. 台灣電力公司低壓單相三線式直線裝桿，相鄰低壓線架孔位相距？", o: ["150mm", "300mm", "450mm", "600mm"], a: 2 },
+        { q: "62. 台灣電力公司3Φ4W 11.4kV 全伸出裝桿，輕鋼橫擔應以？", o: ["640mm 橫擔押", "800mm 橫擔押", "1200mm角鐵橫擔押", "1420mm角鐵橫擔押 固定"], a: 4 },
+        { q: "63. 台灣電力公司3Φ4W 11.4kV 全伸出裝桿，輕鋼橫擔與其支撐裝置之裝桿孔位相距？", o: ["450mm", "600mm", "750mm", "900mm"], a: 4 },
+        { q: "64. 台灣電力公司高壓配電線路直線桿頂式裝桿，桿頂式橫擔之裝置應為？", o: ["螺帽附墊圈裝於橫擔側", "螺帽附墊圈裝於電桿側", "制止螺帽附墊圈裝於橫擔側", "制止螺帽附墊圈裝於電桿側"], a: 1 }
+    ];
+
+    function shuffleArray(array) {
+        for (let i = array.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [array[i], array[j]] = [array[j], array[i]];
+        }
+    }
+
+    let currentQuestions = [];
+    let currentIndex = 0;
+    let score = 0;
+    let isAnswered = false;
+
+    function initQuiz() {
+        if (!questionBank || questionBank.length === 0) {
+            document.getElementById('question-text').textContent = "題庫載入失敗";
+            return;
+        }
+        currentQuestions = [...questionBank];
+        shuffleArray(currentQuestions);
+        currentIndex = 0;
+        score = 0;
+        isAnswered = false;
+        updateUI();
+        loadQuestion();
+        document.getElementById('enter-hint').style.display = 'block';
+    }
+
+    function loadQuestion() {
+        isAnswered = false;
+        const currentQ = currentQuestions[currentIndex];
+        
+        document.getElementById('progress-text').textContent = `題目: ${currentIndex + 1} / ${currentQuestions.length}`;
+        document.getElementById('question-text').textContent = currentQ.q;
+
+        const imgArea = document.getElementById('img-area');
+        const imgTag = document.getElementById('q-img');
+        
+        if (currentQ.img) {
+            imgTag.src = currentQ.img;
+            imgArea.style.display = 'block';
+        } else {
+            imgArea.style.display = 'none';
+            imgTag.src = "";
+        }
+
+        const optionsContainer = document.getElementById('options-container');
+        optionsContainer.innerHTML = '';
+        document.getElementById('feedback-msg').style.display = 'none';
+        document.getElementById('next-btn').style.display = 'none';
+
+        currentQ.o.forEach((opt, index) => {
+            const btn = document.createElement('button');
+            btn.className = 'option-btn';
+            btn.textContent = `(${index + 1}) ${opt}`;
+            btn.onclick = () => checkAnswer(index + 1, btn);
+            optionsContainer.appendChild(btn);
+        });
+    }
+
+    function checkAnswer(selectedIndex, btnElement) {
+        if (isAnswered) return;
+        isAnswered = true;
+
+        const currentQ = currentQuestions[currentIndex];
+        const correctIndex = currentQ.a;
+        const options = document.querySelectorAll('.option-btn');
+
+        if (selectedIndex === correctIndex) {
+            btnElement.classList.add('correct');
+            score++;
+            showFeedback(true, "");
+        } else {
+            btnElement.classList.add('wrong');
+            options[correctIndex - 1].classList.add('correct');
+            showFeedback(false, `正確答案是：(${correctIndex}) ${currentQ.o[correctIndex - 1]}`);
+        }
+
+        updateUI();
+        document.getElementById('next-btn').style.display = 'block';
+    }
+
+    function showFeedback(isCorrect, msg) {
+        const feedbackEl = document.getElementById('feedback-msg');
+        feedbackEl.style.display = 'block';
+        if (isCorrect) {
+            feedbackEl.className = 'feedback-area feedback-correct';
+            feedbackEl.textContent = "答對了！";
+        } else {
+            feedbackEl.className = 'feedback-area feedback-wrong';
+            feedbackEl.textContent = "答錯了！ " + msg;
+        }
+    }
+
+    function updateUI() {
+        document.getElementById('score-text').textContent = `得分: ${score}`;
+    }
+
+    function nextQuestion() {
+        currentIndex++;
+        if (currentIndex < currentQuestions.length) {
+            loadQuestion();
+        } else {
+            showResult();
+        }
+    }
+
+    function showResult() {
+        const container = document.querySelector('.container');
+        container.innerHTML = `
+            <div class="header">
+                <h3>測驗結束</h3>
+            </div>
+            <div style="text-align: center; padding: 30px 10px;">
+                <p>您的最終得分</p>
+                <h1 style="color: var(--primary-color); font-size: 4em; margin: 10px 0;">${score}</h1>
+                <p style="color: #666;">共 ${currentQuestions.length} 題</p>
+                <button class="btn restart-btn" id="restart-btn" onclick="location.reload()" style="margin-top:20px; width:100%;">重新開始 (Enter)</button>
+            </div>
+        `;
+    }
+
+    document.addEventListener('keydown', function(event) {
+        if (event.key === 'Enter') {
+            const nextBtn = document.getElementById('next-btn');
+            if (nextBtn && nextBtn.style.display === 'block') {
+                nextQuestion();
+                return;
+            }
+            const restartBtn = document.getElementById('restart-btn');
+            if (restartBtn) {
+                location.reload();
+            }
+        }
+    });
+
+    initQuiz();
+</script>
+
+</body>
+</html>
